@@ -1,0 +1,161 @@
+
+universe.txt
+
+100%
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Every Universe Says I Love You</title>
+  <meta name="claude:search" content="An interactive 3D love message made with Three.js. 
+  Thousands of I love you phrases in many languages drift as stars, then form a beating heart, 
+  a galaxy, a rose and a typed name. Drag to turn it and tap to scatter the words.">
+  <style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#1b0b2a,#03020a 70%);color:#fff;font-family:Georgia,serif}
+  canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+  #start{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;transition:opacity .8s}
+  #start h1{font-weight:400;font-size:26px;line-height:1.4;text-shadow:0 0 18px #ff4f9a}
+  input,button{font:17px Georgia,serif;color:#fff;border-radius:30px;border:1px solid #ff8fc0;background:rgba(20,6,30,.7);padding:11px 22px;text-align:center}
+  button{cursor:pointer;background:#c2286a;border-color:#c2286a}
+  #cap{position:fixed;left:0;right:0;bottom:11%;padding:0 20px;text-align:center;font-size:20px;text-shadow:0 0 12px #000;pointer-events:none;transition:opacity .8s;opacity:0}
+  #hint{position:fixed;left:0;right:0;bottom:4%;text-align:center;font-size:13px;color:#b9a5c9;pointer-events:none;opacity:0;transition:opacity .8s}
+  </style>
+  </head>
+  <body>
+  <form id="start"><h1>Someone left a universe<br>for you.</h1><input id="name" maxlength="16" placeholder="Type your name" autocomplete="off"><button>Open it</button></form>
+  <div id="cap"></div><div id="hint">drag to turn · tap to scatter · double tap for next</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+  const L=`English|I love you;Hindi|मैं तुमसे प्यार करता हूँ;Spanish|
+  Te amo;French|Je t'aime;German|Ich liebe dich;Italian|Ti amo;Portuguese
+  |Eu te amo;Russian|Я тебя люблю;Japanese|愛してる;Korean|사랑해;Chinese|我爱你;Arabic|
+
+
+  أحبك;Bengali|আমি তোমাকে ভালোবাসি;Punjabi|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ;Tamil|நான் உன்னை காதலிக்கிறேன்;Telugu|నేను నిన్ను ప్రేమిస్తున్నాను;Marathi|माझं तुझ्यावर प्रेम आहे;Gujarati|હું તને પ્રેમ કરું છું;Kannada|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ;Malayalam|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു;Urdu|میں تم سے پیار کرتا ہوں;Nepali|म तिमीलाई माया गर्छु;Sinhala|මම ඔයාට ආදරෙයි;Thai|ฉันรักคุณ;Vietnamese|Anh yêu em;Indonesian|Aku cinta kamu;Malay|Saya cintakan awak;Filipino|Mahal kita;Turkish|Seni seviyorum;Persian|دوستت دارم;Hebrew|אני אוהב אותך;Greek|Σ' αγαπώ;Polish|Kocham cię;Ukrainian|Я тебе кохаю;Czech|Miluji tě;Slovak|Ľúbim ťa;Hungarian|Szeretlek;Romanian|Te iubesc;Bulgarian|Обичам те;Serbian|Волим те;Croatian|Volim te;Slovenian|Ljubim te;Dutch|Ik hou van jou;Swedish|Jag älskar dig;Norwegian|Jeg elsker deg;Danish|Jeg elsker dig;Finnish|Minä rakastan sinua;Icelandic|Ég elska þig;Estonian|Ma armastan sind;Latvian|Es tevi mīlu;Lithuanian|Aš tave myliu;Albanian|Të dua;Catalan|T'estimo;Basque|Maite zaitut;Galician|Quérote;Irish|Is breá liom thú;Welsh|Rwy'n dy garu di;Swahili|Nakupenda;Zulu|Ngiyakuthanda;Xhosa|Ndiyakuthanda;Yoruba|Mo nífẹ̀ẹ́ rẹ;Igbo|A hụrụ m gị n'anya;Hausa|Ina sonki;Afrikaans|Ek is lief vir jou;Somali|Waan ku jeclahay;Amharic|እወድሃለሁ;Armenian|Սիրում եմ քեզ;Georgian|მიყვარხარ;Kazakh|Мен сені сүйемін;Mongolian|Би чамд хайртай;Burmese|မင်းကိုချစ်တယ်;Khmer|ខ្ញុំស្រលាញ់អ្នក;Lao|ຂ້ອຍຮັກເຈົ້າ;Hawaiian|Aloha wau iā ʻoe;Esperanto|Mi amas vin;Haitian Creole|Mwen renmen ou;Odia|ମୁଁ ତୁମକୁ ଭଲପାଏ;Assamese|মই তোমাক ভাল পাওঁ;Sanskrit|त्वयि स्निह्यामि;Konkani|हांव तुजो मोग करतां;Sindhi|مان توسان پيار ڪيان ٿو;Pashto|زه تا سره مينه لرم;Uzbek|Men seni sevaman;Azerbaijani|Mən səni sevirəm;Turkmen|Men seni söýýärin;Kyrgyz|Мен сени сүйөм;Tajik|Ман туро дӯст медорам;Tatar|Мин сине яратам;Belarusian|Я цябе кахаю;Macedonian|Те сакам;Maltese|Inħobbok;Luxembourgish|Ech hunn dech gär;Breton|Da garout a ran;Scottish Gaelic|Tha gaol agam ort;Corsican|Ti tengu caru;Occitan|T'aimi;West Frisian|Ik hâld fan dy;Faroese|Eg elski teg;Greenlandic|Asavakkit;Manx|Ta graih aym ort;Cornish|My a'th kar;Yiddish|איך האָב דיך ליב;Kurdish|Ez ji te hez dikim;Uyghur|مەن سېنى سۆيىمەن;Javanese|Aku tresna kowe;Sundanese|Abdi bogoh ka anjeun;Cebuano|Gihigugma tika;Ilocano|Ay-ayaten ka;Māori|Kei te aroha au i a koe;Samoan|Ou te alofa ia te oe;Tongan|ʻOku ou ʻofa atu;Tahitian|Ua here vau ia ʻoe;Fijian|Au domoni iko;Malagasy|Tiako ianao;Shona|Ndinokuda;Chichewa|Ndimakukonda;Kinyarwanda|Ndagukunda;Lingala|Nalingi yo;Setswana|Ke a go rata;Sesotho|Kea u rata;Oromo|Sin jaalladha;Quechua|Kuyayki;Guarani|Rohayhu;Navajo|Ayóó ánííníshní;Hmong|Kuv hlub koj;Cantonese|我愛你;Papiamento|Mi stima bo;Jamaican Patois|Mi love yuh;Asturian|Quiérote;Ligurian|Te veuggio ben;Klingon|qamuSHa';Sicilian|Ti vogghiu beni;Friulian|O ti vuei ben;Aragonese|T'estimo;Swazi|Ngiyakutsandza;Bambara|N b'i fe;Wolof|Dama la nob;Twi|Me dɔ wo;Kapampangan|Kaluguran daka;Waray|Hinihigugma ta ikaw;Tok Pisin|Mi laikim yu;Sranan|Mi lobi yu;Chamorro|Hu guaiya hao;Interlingua|Io te ama`.split(';').map(s=>s.split('|'));
+  const PHONE=matchMedia('(pointer:coarse)').matches||innerWidth<700,N=PHONE?5000:9000,TAU=Math.PI*2;
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,PHONE?1.4:1.75));document.body.prepend(renderer.domElement);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100),R=Math.random,rnd=(a,b)=>a+(b-a)*R();
+
+  /* every phrase drawn once into one texture */
+  const atlas=document.createElement('canvas');atlas.width=atlas.height=2048;
+  {const g=atlas.getContext('2d');g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 42px Georgia,serif';
+  L.forEach((l,i)=>g.fillText(l[1],i%4*512+256,(i/4|0)*(2048/36)+1024/36,490));}
+
+  /* shapes: each returns N points and colours */
+  function make(fn){const p=new Float32Array(N*3),c=new Float32Array(N*3),col=new THREE.Color();
+    for(let i=0;i<N;i++){const [x,y,z,h,s,l]=fn(i);p.set([x,y,z],i*3);col.setHSL(h,s,l);c.set([col.r,col.g,col.b],i*3);}return {p,c};}
+  const sky=()=>make(()=>{const r=rnd(3,11),a=R()*TAU,u=rnd(-1,1),k=Math.sqrt(1-u*u);return [r*k*Math.cos(a),r*u,r*k*Math.sin(a)-2,R()<.7?rnd(.74,.92):rnd(.55,.62),.9,rnd(.55,.85)]});
+  const heart=()=>make(()=>{let x,y,z,v;do{x=rnd(-1.2,1.2);y=rnd(-1.1,1.3);z=rnd(-.7,.7);const q=x*x+2.25*z*z+y*y-1;v=q*q*q-x*x*y*y*y-.1125*z*z*y*y*y}while(v>0||(v<-.06&&R()<.93));
+    return [x*2.1,y*2.1-.2,z*2.1,rnd(.91,1),.95,rnd(.45,.72)]});
+  const galaxy=()=>make(i=>{const r=Math.pow(R(),1.6)*3.6,a=(i%4)*TAU/4+r*1.7+rnd(-.35,.35);
+    return [Math.cos(a)*r+rnd(-.1,.1),rnd(-.18,.18)*(1.3-r/3.6),Math.sin(a)*r+rnd(-.1,.1),r<.7?.1:rnd(.6,.9),.9,r<.7?.75:rnd(.5,.72)]});
+  const rose=()=>make(i=>{
+    if(i%6===0){const t=R();if(R()<.7)return [Math.sin(t*3)*.12+rnd(-.05,.05),-3.4+t*3.6,rnd(-.05,.05),.42,.8,rnd(.35,.6)];
+      const s=R(),side=R()<.5?-1:1,w=Math.sin(Math.PI*s)*.35*rnd(-1,1);return [side*s*1.2,-2.2+side*.3+s*.6+w,w*.5,.4,.75,rnd(.35,.6)];}
+    // five rings of cupped petals; most words sit on the rims so each petal reads clearly
+    const q=R(),ring=q<.1?0:q<.22?1:q<.42?2:q<.68?3:4;
+    const [n,rad,ht,base]=[[3,.4,1.5,.25],[4,.75,1.4,.2],[5,1.2,1.2,.05],[5,1.75,.85,-.15],[6,2.35,.45,-.35]][ring];
+    const k=Math.floor(R()*n),u=rnd(-1,1),rim=R()<.55,v=(rim?1:Math.sqrt(R()))*(1-.28*u*u*u*u);
+    const a=(k+u*.56)/n*TAU+ring*.8,rr=.08+rad*Math.pow(v,.8);
+    return [Math.cos(a)*rr,base+ht*v*v+.1*u*u*v,Math.sin(a)*rr,rim?.95:.93,.9,rim?.72:.16+v*.22];});
+  function words(lines){
+    const c=document.createElement('canvas');c.width=600;c.height=600;const g=c.getContext('2d');
+    g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
+    lines.forEach((t,i)=>{let s=200;do{g.font=`900 ${s}px Arial,sans-serif`;s-=4}while(g.measureText(t).width>570);g.fillText(t,300,300+(i-(lines.length-1)/2)*185);});
+    const d=g.getImageData(0,0,600,600).data,pts=[];
+    for(let y=0;y<600;y+=3)for(let x=0;x<600;x+=3)if(d[(y*600+x)*4+3]>128)pts.push([x,y]);
+    return make(i=>{const [x,y]=pts[Math.floor(R()*pts.length)];return [(x-300)/103,(300-y)/103,rnd(-.08,.08),rnd(.9,1.02)%1,.95,rnd(.62,.85)]});
+  }
+
+  const quad=new THREE.PlaneGeometry(1,1),geo=new THREE.InstancedBufferGeometry();
+  geo.index=quad.index;geo.attributes.position=quad.attributes.position;geo.attributes.uv=quad.attributes.uv;
+  const att=(n,a,k)=>{const b=new THREE.InstancedBufferAttribute(a,k);geo.setAttribute(n,b);return b};
+  const first=sky(),A=att('aA',first.p.slice(),3),B=att('aB',first.p.slice(),3),CA=att('cA',first.c.slice(),3),CB=att('cB',first.c.slice(),3);
+  const info=new Float32Array(N*2);for(let i=0;i<N;i++)info.set([i%L.length,R()],i*2);att('aI',info,2);
+  const U={map:{value:new THREE.CanvasTexture(atlas)},mixT:{value:1},time:{value:0},size:{value:.12},burst:{value:0},beat:{value:0},wide:{value:9},alpha:{value:.8}};
+  const mat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`attribute vec3 aA,aB,cA,cB;attribute vec2 aI;uniform float mixT,time,size,burst,beat,wide;varying vec2 vUv;varying vec3 vC;
+  void main(){
+    float g=smoothstep(0.,1.,clamp(mixT*1.6-aI.y*.6,0.,1.));
+    vec3 p=mix(aA,aB,g);
+    float sw=sin(g*3.14159)*(.6+aI.y);
+    p+=vec3(sin(aI.y*40.+time),cos(aI.y*71.+time),sin(aI.y*93.))*sw*.7;
+    p+=vec3(sin(time*.8+aI.y*50.),cos(time*.7+aI.y*31.),0.)*.025;
+    p*=1.+beat*.09+burst*(.3+aI.y*aI.y*1.6);
+    vec4 mv=modelViewMatrix*vec4(p,1.);
+    float h=size*(.6+aI.y*aI.y*1.1);
+    mv.xy+=position.xy*vec2(h*wide,h);
+    gl_Position=projectionMatrix*mv;
+    vec2 cell=vec2(mod(aI.x,4.),floor(aI.x/4.));
+    vUv=vec2((cell.x+uv.x)/4.,1.-(cell.y+1.-uv.y)/36.);
+    vC=mix(cA,cB,g)*(.8+.35*sin(time*2.+aI.y*60.));
+  }`,
+  fragmentShader:`uniform sampler2D map;uniform float alpha;varying vec2 vUv;varying vec3 vC;
+  void main(){float a=texture2D(map,vUv).a;if(a<.03)discard;gl_FragColor=vec4(vC,a*alpha);}`});
+  const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;const group=new THREE.Group();group.add(mesh);scene.add(group);
+
+  /* story */
+  let name='You',scenes,at=0,clock=0,started=false,burst=0,yaw=0,pitch=0,spin=0,audio;
+  function build(){
+    scenes=[
+      {s:sky,cap:'Out of all these stars…',size:.11,al:.9,len:4},
+      {s:heart,cap:'my heart found one.',size:.085,al:.6,len:7,beat:true},
+      {s:galaxy,cap:'In every universe,',size:.075,al:.55,len:6,tilt:.6},
+      {s:rose,cap:'in every language,',size:.064,al:.85,len:7,tilt:.6,wide:3.5},
+      {s:()=>words([name.toUpperCase()]),cap:'it is always you.',size:.05,al:.5,len:5,flat:true},
+      {s:()=>words(['I LOVE','YOU']),cap:name+', this was made for you.',size:.055,al:.5,len:1e9,flat:true,beat:true}
+    ];
+  }
+  function go(i){
+    at=i;clock=0;const sc=scenes[i],t=sc.s();
+    A.array.set(B.array);CA.array.set(CB.array);B.array.set(t.p);CB.array.set(t.c);
+    [A,B,CA,CB].forEach(a=>a.needsUpdate=true);U.mixT.value=0;yaw=0;pitch=0;
+    const cap=document.getElementById('cap');cap.style.opacity=0;
+    setTimeout(()=>{if(at===i){cap.textContent=sc.cap;cap.style.opacity=1}},900);
+  }
+  function thump(){
+    if(!audio)return;[0,.22].forEach((d,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+d;
+    o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(42,t+.16);
+    g.gain.setValueAtTime(i?.25:.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.22);});
+  }
+  document.getElementById('start').onsubmit=e=>{
+    e.preventDefault();name=document.getElementById('name').value.trim()||'You';build();
+    try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}
+    const f=e.currentTarget;f.style.opacity=0;f.style.pointerEvents='none';document.getElementById('name').blur();
+    document.getElementById('hint').style.opacity=1;started=true;go(0);
+  };
+  let down=null,lastTap=0;const el=renderer.domElement;
+  el.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,moved:0}};
+  el.onpointermove=e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.moved+=Math.abs(dx)+Math.abs(dy);down.x=e.clientX;down.y=e.clientY;yaw+=dx*.008;pitch=Math.max(-1,Math.min(1,pitch+dy*.005));};
+  el.onpointerup=()=>{if(down&&down.moved<10&&started){const n=performance.now();if(n-lastTap<350)go((at+1)%scenes.length);else burst=1;lastTap=n;}down=null};
+  el.onpointercancel=()=>down=null;
+
+  let last=0,beatN=0,w=0,h=0;
+  function frame(now){
+    const dt=Math.min((now-last)/1000,.05)||0;last=now;U.time.value+=dt;
+    if(innerWidth!==w||innerHeight!==h){w=innerWidth;h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+    cam.position.z=Math.max(10,3.3/(.414*cam.aspect));
+    const sc=started?scenes[at]:{size:.11,al:.8};
+    if(started){clock+=dt;if(clock>sc.len&&!down)go(at+1);}
+    U.mixT.value=Math.min(1,U.mixT.value+dt/2.6);
+    U.size.value+=(sc.size-U.size.value)*dt*2;U.alpha.value+=(sc.al-U.alpha.value)*dt*2;U.wide.value+=((sc.wide||9)-U.wide.value)*dt*2;
+    burst*=Math.pow(.12,dt);U.burst.value=Math.sin(Math.min(1,burst)*Math.PI)*.5+burst*.25;
+    let beat=0;
+    if(sc.beat){const c=clock%1.15;beat=Math.exp(-Math.pow((c-.12)/.07,2))+.6*Math.exp(-Math.pow((c-.36)/.07,2));
+      const n=Math.floor(clock/1.15);if(n!==beatN&&clock>1){beatN=n;thump();}}
+    U.beat.value=beat;
+    spin=sc.flat?Math.sin(U.time.value*.4)*.12:spin+dt*.28;
+    if(sc.flat&&!down){yaw*=.96;pitch*=.96;}
+    group.rotation.y+=Math.atan2(Math.sin(spin+yaw-group.rotation.y),Math.cos(spin+yaw-group.rotation.y))*Math.min(1,dt*4);
+    group.rotation.x+=((sc.tilt||0)+pitch-group.rotation.x)*Math.min(1,dt*3);
+    renderer.render(scene,cam);requestAnimationFrame(frame);
+  }
+  window.jump=(i,n)=>{if(!started){document.getElementById('name').value=n||'';document.getElementById('start').requestSubmit()}go(i)};
+  requestAnimationFrame(frame);
+  </script>
+  </body>
+  </html>
+Displaying universe.txt.
